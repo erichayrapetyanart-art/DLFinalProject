@@ -1,0 +1,13 @@
+# Intel Macs: PyTorch stopped at version 2.2.2 there, which needs numpy 1 and Python 3.12 or older.
+torch==2.2.2; sys_platform == "darwin" and platform_machine == "x86_64"
+torchvision==0.17.2; sys_platform == "darwin" and platform_machine == "x86_64"
+numpy<2; sys_platform == "darwin" and platform_machine == "x86_64"
+
+# All other computers.
+torch>=2.2; sys_platform != "darwin" or platform_machine != "x86_64"
+torchvision>=0.17; sys_platform != "darwin" or platform_machine != "x86_64"
+numpy; sys_platform != "darwin" or platform_machine != "x86_64"
+
+pandas
+matplotlib
+reportlab

@@ -1,0 +1,4 @@
+method,images_per_class,seed,head_lr,backbone_lr,steps,train_acc,val_acc,seconds,device
+scratch,1500,100,0.01,0.01,10000,99.97333333333333,93.4,411.2,cuda
+frozen,1500,100,0.003,0.0,10000,93.74666666666667,91.9,97.6,cuda
+finetune,1500,100,0.01,0.003,10000,99.99333333333334,98.8,410.9,cuda
