@@ -33,7 +33,8 @@ story = [
     p("<b>Choice of learning rates.</b> Only on the validation set, with 100 images per class (seeds 100 and 101) and "
       "1500 images per class (seed 100). The best average gave 0.01 for training from scratch and 0.003 for the frozen "
       f"backbone's head. For fine-tuning the head uses 0.01 and the backbone 0.003. The final results use {n.seeds} other seeds. "
-      f"The test set was used only for these {len(n.results)} runs, and no setting was changed after seeing it."),
+      f"The test set was used only for these {len(n.results)} runs, and no setting was changed after seeing it. "
+      "Budgets 20 and 30 and two of the five seeds were added after the first results, to make the answer more precise."),
 
     p("3. Results", H1),
     table(n.main_table(), [3.1] + [1.98] * 7, center_from=1),
@@ -47,9 +48,9 @@ story = [
         f"<b>Pretraining helps at every budget.</b> Fine-tuning leads training from scratch by "
         f"{n.gap('finetune', 'scratch', 10)} points at 10 images per class and still by "
         f"{n.gap('finetune', 'scratch', 1500)} points at 1500.",
-        f"<b>Fine-tuning overtakes the frozen backbone between 10 and 20 images per class.</b> At 10 they are equal within the "
-        f"spread ({n.m('finetune', 10)} and {n.m('frozen', 10)} %); at 20 fine-tuning leads by {n.gap('finetune', 'frozen', 20)} points "
-        f"and at 50 by {n.gap('finetune', 'frozen', 50)}.",
+        f"<b>Fine-tuning is better than the frozen backbone from 20 images per class on.</b> At 20 it leads by "
+        f"{n.gap('finetune', 'frozen', 20)} points and in {n.wins(20)} of {n.seeds} seeds. At 10 there is no clear winner: "
+        f"{n.m('finetune', 10)} and {n.m('frozen', 10)} %, and fine-tuning is ahead in only {n.wins(10)} of {n.seeds} seeds.",
         f"<b>Pretraining saves labels.</b> Fine-tuning with 50 images per class ({n.m('finetune', 50)} %) is better than "
         f"training from scratch with 1500 ({n.m('scratch', 1500)} %), which is 30 times more labels."]),
 
@@ -89,7 +90,7 @@ story = [
       f"to its test accuracy ({n.m('frozen', 1500)} %). It no longer overfits; it underfits, because the features were made "
       "for objects and cannot adapt to land seen from above."),
     p("<b>Why fine-tuning needs some data.</b> It can adapt the features, but needs enough examples to know how. With 10 "
-      "images per class there is not enough information, so it gains nothing clear over the frozen backbone. From 20 images on it does."),
+      "images per class there is not enough information, so it does not reliably beat the frozen backbone. From 20 images on it does."),
     p("<b>Why a large backbone rate is harmful.</b> Large steps move the weights far from their pretrained values in the "
       "first updates, when the head is still random and its gradients carry little information. The ImageNet knowledge is "
       "lost, and what remains is similar to training from scratch."),
@@ -107,8 +108,8 @@ story = [
       f"1500 labelled images per class: fine-tuning was still {n.gap('finetune', 'scratch', 1500)} points better than training "
       "from scratch, and it stayed ahead with five times longer training. A <i>frozen</i> backbone stops being necessary earlier: "
       "with 1500 images per class and 10,000 steps, training from scratch is better. This needs both many labels and long training; "
-      "with few labels longer training does not help. Fine-tuning overtakes the frozen backbone between 10 and 20 images per "
-      "class, provided that the backbone learning rate is not too large."),
+      "with few labels longer training does not help. Fine-tuning overtakes the frozen backbone at 10 to 20 images per "
+      "class: at 10 there is no clear winner, from 20 on it always won, provided that the backbone learning rate is not too large."),
 
     p("Reproduction and sources", H2),
     p("<font name='Mono' size='7.5'>python download_data.py; python run_all.py</font> repeats Table 1 and Figure 1; "

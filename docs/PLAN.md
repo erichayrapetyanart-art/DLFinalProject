@@ -18,7 +18,7 @@ EuroSAT, 10 classes of satellite photos, 64 x 64 pixels
             |-- frozen     ImageNet weights, train only the new head
             '-- finetune   ImageNet weights, train everything, small learning rate for the backbone
 ```
-3 methods x 7 label budgets x 3 seeds = **63 final runs**.
+3 methods x 7 label budgets x 5 seeds = **105 final runs**.
 
 ## Decisions and reasons
 | Decision | Reason |
@@ -53,7 +53,7 @@ The Mac (AMD Radeon Pro 5300M) is the backup.
 | 1 | One question, first and last paragraph | report |
 | 2 | Baseline, same data / architecture / budget | `scratch` method, `run_all.py` |
 | 3 | Validation for settings, test once | `data.py`, `train.py` (`use_test`) |
-| 4 | At least 2 seeds, mean and spread | 3 seeds |
+| 4 | At least 2 seeds, mean and spread | 5 seeds (seeds 3 and 4 added on 23 December) |
 | 5 | Fixed config, one command | `config.py`, `python run_all.py` |
 | 6 | PyTorch | all |
 | 7 | README, download script, options, CSV | `README.md`, `download_data.py`, `train.py`, `results/` |

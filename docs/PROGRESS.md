@@ -22,7 +22,11 @@ scratch, with 1500 it rises from 80.0 to 94.3 % and passes the frozen backbone (
 **Block 3 finished** (`results/lr_sweep.csv`). The second seed has the same shape as the first.
 
 **Changed files:** `run_all.py steps` replaces the old one-seed command `longer`; new figure in `make_figures.py`; report, README and the
-other docs updated. Block 4 is running.
+other docs updated.
+
+**Block 4 finished.** Seeds 3 and 4 are complete and both are included, so the main result now has 5 seeds (105 runs).
+All conclusions hold. One statement became more careful: at 10 images per class fine-tuning is ahead in 3 of 5 seeds,
+so there is no clear winner there; from 20 on it is ahead in every seed.
 
 Rules written down before seeing any of these results:
 - No setting changes, whatever comes out. The learning rates were tuned for 2000 steps and stay the same.

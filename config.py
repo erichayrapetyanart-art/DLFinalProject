@@ -16,7 +16,7 @@ SPLIT_SEED = 12345     # the split is the same for every run, whatever the run's
 # ---------- experiment ----------
 METHODS = ["scratch", "frozen", "finetune"]
 LABEL_BUDGETS = [10, 20, 30, 50, 100, 500, 1500]   # labelled training images per class
-SEEDS = [0, 1, 2]
+SEEDS = [0, 1, 2, 3, 4]
 
 # ---------- training (the same for every method) ----------
 TRAIN_STEPS = 2000     # number of weight updates in every run

@@ -137,6 +137,12 @@ class Numbers:
             rows = rows[[(budget, seed) in config.TUNE_RUNS for seed in rows["seed"]]]
         return rows["val_acc"].mean()
 
+    def wins(self, budget):
+        """In how many seeds does fine-tuning beat the frozen backbone?"""
+        rows = self.results[self.results["images_per_class"] == budget]
+        table = rows.pivot(index="seed", columns="method", values="test_acc")
+        return int((table["finetune"] > table["frozen"]).sum())
+
     def st(self, method, budget, steps, column="val_acc"):
         """Steps experiment: mean over the seeds."""
         t = self.steps
