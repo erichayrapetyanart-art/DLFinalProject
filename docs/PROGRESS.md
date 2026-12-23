@@ -1,5 +1,34 @@
 # Progress diary (newest first)
 
+## 2026-12-23: more experiments started on Colab (Tesla T4)
+Reason: with 10,000 steps "scratch" beat "frozen" at 1500 images per class, so the answer depends on the
+training length. Until now we had checked this at one budget with one seed.
+
+The work is split into blocks, most valuable first. We can stop after any block and still have a complete result.
+
+| Block | What | Set | New runs |
+|---|---|---|---|
+| 1 | Budgets 20 and 30, seeds 0-2: where exactly does fine-tuning overtake frozen? | test | 18 |
+| 2 | 500 and 10,000 steps at 10, 100 and 1500 images per class, seeds 0-2 | validation | 54 |
+| 3 | Backbone learning rate at 1500 images per class, second seed (101) | validation | 7 |
+| 4 | Optional: seeds 3 and 4 for the main result | test | 42 |
+
+**Block 1 finished.** Fine-tuning overtakes the frozen backbone between **10 and 20** images per class: at 10 they are
+equal, at 20 fine-tuning is ahead in all three seeds (85.3 and 82.1 % on average).
+
+**Block 2 finished** (`results/steps.csv`, `results/steps.png`). As guessed: with 10 and 100 images per class more steps do not help
+scratch, with 1500 it rises from 80.0 to 94.3 % and passes the frozen backbone (92.1 %).
+
+**Block 3 finished** (`results/lr_sweep.csv`). The second seed has the same shape as the first.
+
+**Changed files:** `run_all.py steps` replaces the old one-seed command `longer`; new figure in `make_figures.py`; report, README and the
+other docs updated. Block 4 is running.
+
+Rules written down before seeing any of these results:
+- No setting changes, whatever comes out. The learning rates were tuned for 2000 steps and stay the same.
+- A seed of block 4 is used only if it is complete, and then it is always reported, better or worse.
+- Expected for block 2 (a guess): long training helps scratch only when there is much data.
+
 ## 2026-12-23: prepared for sharing on GitHub
 - README: step-by-step installation and a quick test with the expected number.
 - `requirements.txt` now chooses the right PyTorch version for Intel Macs by itself.

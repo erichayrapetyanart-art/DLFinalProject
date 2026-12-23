@@ -4,7 +4,7 @@ so it is safe to stop the program and start it again.
   python run_all.py          the final runs of the report (test accuracy) + figures
   python run_all.py tune     choose the learning rates (validation accuracy only)
   python run_all.py sweep    extra experiment: backbone learning rate (validation only)
-  python run_all.py longer   check: 5 times longer training (validation only)
+  python run_all.py steps    extra experiment: short and long training (validation only)
 """
 
 import os
@@ -62,7 +62,7 @@ def sweep():
     The best value is also the one used for fine-tuning in the final runs.
     """
     head_lr = config.LEARNING_RATES["finetune"]["head_lr"]
-    for images_per_class, seed in config.TUNE_RUNS:
+    for images_per_class, seed in config.SWEEP_RUNS:
         for backbone_lr in config.BACKBONE_LR_SWEEP:
             run_if_needed(config.LR_SWEEP_FILE, "finetune", images_per_class, seed,
                           head_lr, backbone_lr, False)
@@ -71,12 +71,20 @@ def sweep():
     print_averages(table, ["backbone_lr"])
 
 
-def longer():
-    """Is 2000 steps too short for training from scratch? Try 10,000 with the most data."""
-    for method in config.METHODS:
-        rates = config.LEARNING_RATES[method]
-        run_if_needed(config.LONGER_FILE, method, max(config.LABEL_BUDGETS), config.TUNE_RUNS[0][1],
-                      rates["head_lr"], rates["backbone_lr"], False, steps=config.LONG_STEPS)
+def steps():
+    """Little or much data combined with short or long training.
+
+    One seed is a complete small experiment, so we can stop after any seed.
+    Same seeds and training images as the final runs, but validation accuracy.
+    """
+    for seed in config.STEPS_SEEDS:
+        for number_of_steps in config.STEPS_LIST:
+            for images_per_class in config.STEPS_BUDGETS:
+                for method in config.METHODS:
+                    rates = config.LEARNING_RATES[method]
+                    run_if_needed(config.STEPS_FILE, method, images_per_class, seed,
+                                  rates["head_lr"], rates["backbone_lr"], False,
+                                  steps=number_of_steps)
 
 
 def final():
@@ -94,4 +102,4 @@ def final():
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "final"
-    {"tune": tune, "sweep": sweep, "longer": longer, "final": final}[command]()
+    {"tune": tune, "sweep": sweep, "steps": steps, "final": final}[command]()

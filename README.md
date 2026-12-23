@@ -6,12 +6,12 @@ Deep Learning course project (Topic 2), dataset **EuroSAT**.
 necessary, and when does fine-tuning overtake a frozen backbone?
 
 We train the same ResNet-18 in three ways (from scratch, frozen ImageNet backbone with a new head,
-full fine-tuning with a smaller learning rate for the backbone) with 10, 50, 100, 500 and 1500
-labelled images per class, three random seeds each.
+full fine-tuning with a smaller learning rate for the backbone) with 10, 20, 30, 50, 100, 500
+and 1500 labelled images per class, three random seeds each.
 
 **Answer.** Within our range it never stops being necessary for the best accuracy: with 1500 images per class
 fine-tuning reaches 97.1 % and training from scratch 89.3 %. Fine-tuning overtakes the frozen backbone between
-10 and 50 images per class.
+10 and 20 images per class. Longer training helps training from scratch only when there is much data.
 
 ![Test accuracy against labels per class](results/accuracy_vs_labels.png)
 
@@ -41,7 +41,7 @@ python train.py --method frozen --images-per-class 10 --seed 0 --no-test
 
 It should print a `val_acc` of about 79.6.
 
-**4. Reproduce the main table and figure** (45 runs: about 45 minutes on a Colab T4 GPU, many hours without a GPU)
+**4. Reproduce the main table and figure** (63 runs: about 65 minutes on a Colab T4 GPU, many hours without a GPU)
 
 ```bash
 rm results/results.csv            # our results; finished runs in this file are skipped
@@ -51,9 +51,10 @@ python run_all.py
 Other commands:
 
 ```bash
+# These also skip finished runs: remove their CSV file in results/ first to repeat them.
 python run_all.py tune     # how the learning rates were chosen (validation set)
 python run_all.py sweep    # extra experiment: backbone learning rate from too small to too large
-python run_all.py longer   # check: 5 times longer training with the most data
+python run_all.py steps    # extra experiment: little or much data, short or long training (2.5 hours on a T4)
 python train.py --method finetune --images-per-class 50 --seed 0     # one single run
 python make_figures.py     # only redraw figures and tables
 ```

@@ -104,7 +104,9 @@ class Numbers:
         self.results = pd.read_csv(config.RESULTS_FILE)
         self.tuning = pd.read_csv(config.TUNING_FILE)
         self.sweep = pd.read_csv(config.LR_SWEEP_FILE)
-        self.longer = pd.read_csv(config.LONGER_FILE)
+        from make_figures import load_steps_table
+        self.steps = load_steps_table(self.results)
+        self.seeds = self.results["seed"].nunique()
 
     def _cells(self, method, budget, column):
         t = self.results
@@ -127,19 +129,26 @@ class Numbers:
         t = self.tuning
         return t[(t["method"] == method) & (t["head_lr"] == lr) & (t["images_per_class"] == budget)]["val_acc"].mean()
 
-    def swept(self, lr, budget):
+    def swept(self, lr, budget, when_chosen=False):
+        """Mean over seeds. when_chosen=True: only the runs we had when the rate was chosen."""
         t = self.sweep
-        return t[(t["backbone_lr"] == lr) & (t["images_per_class"] == budget)]["val_acc"].mean()
+        rows = t[(t["backbone_lr"] == lr) & (t["images_per_class"] == budget)]
+        if when_chosen:
+            rows = rows[[(budget, seed) in config.TUNE_RUNS for seed in rows["seed"]]]
+        return rows["val_acc"].mean()
 
-    def long(self, method, column="val_acc"):
-        return self.longer[self.longer["method"] == method][column].mean()
+    def st(self, method, budget, steps, column="val_acc"):
+        """Steps experiment: mean over the seeds."""
+        t = self.steps
+        return f"{t[(t['method'] == method) & (t['images_per_class'] == budget) & (t['steps'] == steps)][column].mean():.1f}"
 
-    def short(self, method, column="val_acc"):
-        """The same run as long(), but with the normal 2000 steps (seed 100, 1500 per class)."""
-        t = self.sweep if method == "finetune" else self.tuning
-        rates = config.LEARNING_RATES[method]
-        return t[(t["method"] == method) & (t["images_per_class"] == 1500) &
-                 (t["head_lr"] == rates["head_lr"]) & (t["backbone_lr"] == rates["backbone_lr"])][column].mean()
+    def steps_table(self):
+        names = {"scratch": "From scratch", "frozen": "Frozen backbone", "finetune": "Fine-tuning"}
+        rows = [["Images per class", "Method", "500 steps", "2000 steps", "10,000 steps"]]
+        for budget in config.STEPS_BUDGETS:
+            for method in config.METHODS:
+                rows.append([str(budget), names[method]] + [self.st(method, budget, s) for s in (500, 2000, 10000)])
+        return rows
 
     def main_table(self, column="test_acc"):
         names = {"scratch": "From scratch", "frozen": "Frozen backbone", "finetune": "Fine-tuning"}

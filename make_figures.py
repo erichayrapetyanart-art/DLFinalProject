@@ -75,6 +75,39 @@ def plot_lr_sweep(sweep, tuning):
     plt.close(figure)
 
 
+def load_steps_table(results):
+    """Runs with 500 and 10,000 steps, plus the final runs, which had 2000 steps.
+
+    Everything here is VALIDATION accuracy.
+    """
+    same_budget = results["images_per_class"].isin(config.STEPS_BUDGETS)
+    same_seed = results["seed"].isin(config.STEPS_SEEDS)
+    normal = results[same_budget & same_seed]
+    return pd.concat([pd.read_csv(config.STEPS_FILE), normal])
+
+
+def plot_steps(table):
+    """Extra experiment: accuracy against training length, one panel per label budget."""
+    summary = summarize(table, ["images_per_class", "method", "steps"], "val_acc")
+    figure, axes = plt.subplots(1, len(config.STEPS_BUDGETS), figsize=(8, 3.3), sharey=True)
+    for axis, budget in zip(axes, config.STEPS_BUDGETS):
+        for method in config.METHODS:
+            part = summary[(summary["images_per_class"] == budget) & (summary["method"] == method)]
+            axis.errorbar(part["steps"], part["mean"], yerr=part["std"], capsize=3, linewidth=2,
+                          markersize=7, marker=MARKERS[method], color=COLORS[method],
+                          label=NAMES[method])
+        axis.set_xscale("log")
+        axis.set_xticks(part["steps"], [str(s) for s in part["steps"]])
+        axis.minorticks_off()
+        axis.set_title(f"{budget} images per class", fontsize=10)
+        axis.set_xlabel("Training steps (log scale)")
+    axes[0].set_ylabel("Validation accuracy (%)")
+    axes[-1].legend(frameon=False, loc="lower right", fontsize=8)
+    figure.tight_layout()
+    figure.savefig("results/steps.png")
+    plt.close(figure)
+
+
 def plot_examples():
     """One example image of every class."""
     images, labels, class_names = load_dataset()
@@ -110,6 +143,8 @@ def make_everything():
     if os.path.exists(config.RESULTS_FILE):
         results = pd.read_csv(config.RESULTS_FILE)
         plot_accuracy_vs_labels(results)
+        if os.path.exists(config.STEPS_FILE):
+            plot_steps(load_steps_table(results))
         with open("results/tables.md", "w") as file:
             file.write("Made by make_figures.py. Columns: labelled images per class.\n\n")
             file.write("## Test accuracy (%)\n\n" + make_table(results, "test_acc") + "\n\n")

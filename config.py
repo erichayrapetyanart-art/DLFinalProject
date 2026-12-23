@@ -15,7 +15,7 @@ SPLIT_SEED = 12345     # the split is the same for every run, whatever the run's
 
 # ---------- experiment ----------
 METHODS = ["scratch", "frozen", "finetune"]
-LABEL_BUDGETS = [10, 50, 100, 500, 1500]   # labelled training images per class
+LABEL_BUDGETS = [10, 20, 30, 50, 100, 500, 1500]   # labelled training images per class
 SEEDS = [0, 1, 2]
 
 # ---------- training (the same for every method) ----------
@@ -38,13 +38,17 @@ LEARNING_RATES = {
 # Two very different budgets, so that the chosen rate is fair for little and for much data.
 TUNE_RUNS = [(100, 100), (100, 101), (1500, 100)]
 TUNE_LR_GRID = [0.001, 0.003, 0.01, 0.03, 0.1]
+# The sweep has one more seed at 1500. It was added after the rates were chosen.
+SWEEP_RUNS = TUNE_RUNS + [(1500, 101)]
 BACKBONE_LR_SWEEP = [0.0001, 0.001, 0.003, 0.01, 0.03, 0.1, 1.0]
 
-# ---------- check: does more training change the answer? ----------
-LONG_STEPS = 10000       # 5 times longer, 1500 images per class, validation set only
+# ---------- extra experiment: little or much data, short or long training ----------
+STEPS_BUDGETS = [10, 100, 1500]
+STEPS_LIST = [500, 10000]    # 2000 steps are already in the final runs
+STEPS_SEEDS = [0, 1, 2]
 
 # ---------- output ----------
 RESULTS_FILE = "results/results.csv"    # final runs: test accuracy
 TUNING_FILE = "results/tuning.csv"      # tuning runs: validation accuracy only
 LR_SWEEP_FILE = "results/lr_sweep.csv"  # extra experiment: validation accuracy only
-LONGER_FILE = "results/longer_training.csv"  # longer training: validation accuracy only
+STEPS_FILE = "results/steps.csv"        # extra experiment: validation accuracy only

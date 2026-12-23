@@ -34,35 +34,45 @@ The head rate is always 0.01.
   78.25 %, about the level of training from scratch (76.55 %), and below the frozen backbone (88.05 %).
 - **Too small a rate** hardly changes the backbone: at 0.0001 fine-tuning is at the level of the frozen backbone.
 
-## 3. Final runs (45 runs, seeds 0, 1, 2; mean ± standard deviation)
+**Second seed at 1500 images per class** (seed 101, added after the rate was chosen): 0.003 gives 97.3 %,
+0.01 gives 98.1 % and 1.0 gives 85.3 %. Same shape as before. The table above shows what we knew when we chose.
+
+## 3. Final runs (63 runs, 3 seeds; mean ± standard deviation)
 
 **Test accuracy (%)** for each number of labelled images per class
 
-| Method | 10 | 50 | 100 | 500 | 1500 |
-|---|---|---|---|---|---|
-| From scratch | 57.8 ± 1.9 | 70.9 ± 0.6 | 77.1 ± 0.5 | 86.2 ± 0.2 | 89.3 ± 0.2 |
-| Frozen backbone | 77.6 ± 2.3 | 86.5 ± 0.9 | 88.4 ± 0.8 | 91.2 ± 0.0 | 92.1 ± 0.2 |
-| Fine-tuning | 77.5 ± 2.1 | 91.3 ± 0.6 | 93.3 ± 0.7 | 96.3 ± 0.2 | 97.1 ± 0.3 |
+| Method | 10 | 20 | 30 | 50 | 100 | 500 | 1500 |
+|---|---|---|---|---|---|---|---|
+| From scratch | 57.8 ± 1.9 | 64.1 ± 2.5 | 67.5 ± 0.6 | 70.9 ± 0.6 | 77.1 ± 0.5 | 86.2 ± 0.2 | 89.3 ± 0.2 |
+| Frozen backbone | 77.6 ± 2.3 | 82.1 ± 1.5 | 83.9 ± 1.3 | 86.5 ± 0.9 | 88.4 ± 0.8 | 91.2 ± 0.0 | 92.1 ± 0.2 |
+| Fine-tuning | 77.5 ± 2.1 | 85.3 ± 0.5 | 88.2 ± 0.1 | 91.3 ± 0.6 | 93.3 ± 0.7 | 96.3 ± 0.2 | 97.1 ± 0.3 |
 
 **Training accuracy (%)**
 
-| Method | 10 | 50 | 100 | 500 | 1500 |
-|---|---|---|---|---|---|
-| From scratch | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 98.8 ± 0.1 | 92.3 ± 0.1 |
-| Frozen backbone | 100.0 ± 0.0 | 99.8 ± 0.2 | 98.6 ± 0.8 | 93.3 ± 0.5 | 92.0 ± 0.0 |
-| Fine-tuning | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 99.5 ± 0.1 |
+| Method | 10 | 20 | 30 | 50 | 100 | 500 | 1500 |
+|---|---|---|---|---|---|---|---|
+| From scratch | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 98.8 ± 0.1 | 92.3 ± 0.1 |
+| Frozen backbone | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 99.8 ± 0.2 | 98.6 ± 0.8 | 93.3 ± 0.5 | 92.0 ± 0.0 |
+| Fine-tuning | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 99.5 ± 0.1 |
 
 Figure: `results/accuracy_vs_labels.png`
 
-## 4. Check: five times longer training (1500 images per class, seed 100, validation accuracy, %)
+## 4. Little or much data, short or long training (validation accuracy, %, mean of 3 seeds)
 
-| Method | 2000 steps | 10,000 steps |
-|---|---|---|
-| From scratch | 89.1 | 93.4 |
-| Frozen backbone | 92.0 | 91.9 |
-| Fine-tuning | 97.4 | 98.8 |
+| Images per class | Method | 500 steps | 2000 steps | 10,000 steps |
+|---|---|---|---|---|
+| 10 | From scratch | 56.9 | 57.7 | 58.2 |
+| 10 | Frozen backbone | 76.8 | 77.1 | 76.9 |
+| 10 | Fine-tuning | 77.0 | 77.0 | 78.5 |
+| 100 | From scratch | 76.3 | 76.0 | 75.0 |
+| 100 | Frozen backbone | 87.6 | 88.0 | 87.7 |
+| 100 | Fine-tuning | 92.4 | 93.2 | 93.7 |
+| 1500 | From scratch | 80.0 | 89.4 | 94.3 |
+| 1500 | Frozen backbone | 90.0 | 91.8 | 92.1 |
+| 1500 | Fine-tuning | 96.1 | 97.6 | 98.0 |
 
-This check was made *after* the final runs, on validation data only. No setting was changed because of it.
+Figure: `results/steps.png`. Rows: `results/steps.csv`; the 2000-step values are `val_acc` in `results/results.csv`.
+An earlier check with one seed (`results/longer_training.csv`, seed 100) gave the same picture.
 
 ## 5. Interpretation
 
@@ -70,8 +80,15 @@ This check was made *after* the final runs, on validation data only. No setting 
 19.8 points at 10 images per class and by 7.8 points at 1500. From 50 images on the gap shrinks, so a crossing may exist beyond 1500,
 but we did not measure one.
 
-**When does fine-tuning overtake the frozen backbone?** Between 10 and 50 images per class. At 10 they are equal
-(77.5 and 77.6 %, with a spread of about 2 points); at 50 fine-tuning leads by 4.8 points.
+**When does fine-tuning overtake the frozen backbone?** Between 10 and 20 images per class. At 10 they are equal within
+the spread (77.5 and 77.6 %); at 20 fine-tuning leads by 3.1 points, at 50 by 4.8.
+
+**Is training from scratch short of data or short of time?**
+- *Little data (10 or 100 per class): short of data.* It fits its training images almost completely after 500 steps, and 20 times more steps change
+  little (56.9 to 58.2 % and 76.3 to 75.0 %).
+- *Much data (1500 per class): short of time.* It rises from 80.0 to 94.3 % and passes the frozen backbone (92.1 %).
+- *Fine-tuning is first or equal first everywhere.* At 1500 per class, 500 steps of fine-tuning (96.1 %) beat 10,000 steps
+  from scratch (94.3 %). Pretraining saves labels and time.
 
 **What pretraining is worth in labels.** Fine-tuning with 50 images per class (91.3 %) beats training from scratch
 with 1500 (89.3 %): 30 times fewer labels.
@@ -84,8 +101,9 @@ with 1500 (89.3 %): 30 times fewer labels.
 - *A too large backbone rate destroys the pretrained weights* (section 2).
 
 **Be careful with**
-- "Frozen beats scratch at 1500" is only true for 2000 steps. With 10,000 steps scratch is ahead (93.4 and 91.9 %).
+- "Frozen beats scratch at 1500" is only true for 2000 steps. With 10,000 steps scratch is ahead (94.3 and 92.1 %, validation).
   The main conclusion (fine-tuning is best) holds in both cases.
 - Images are 64 x 64, the backbone was pretrained on 224 x 224.
 - The random split may put neighbouring pieces of one region into training and test.
-- Sections 2 and 4 use only one or two seeds.
+- Section 2 uses only two seeds. In section 4 the learning rates are the ones tuned for 2000 steps.
+- Sections 2 and 4 are validation accuracy, section 3 is test accuracy: do not mix the numbers.

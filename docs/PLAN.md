@@ -12,13 +12,13 @@ EuroSAT, 10 classes of satellite photos, 64 x 64 pixels
    |
    |-- test set        300 per class, always the same, used once at the end
    |-- validation set  100 per class, always the same, used to choose learning rates
-   '-- training pool   we pretend that only 10 / 50 / 100 / 500 / 1500 per class have labels
+   '-- training pool   we pretend that only 10 / 20 / 30 / 50 / 100 / 500 / 1500 per class have labels
             |
             |-- scratch    random weights,   train everything
             |-- frozen     ImageNet weights, train only the new head
             '-- finetune   ImageNet weights, train everything, small learning rate for the backbone
 ```
-3 methods x 5 label budgets x 3 seeds = **45 final runs**.
+3 methods x 7 label budgets x 3 seeds = **63 final runs**.
 
 ## Decisions and reasons
 | Decision | Reason |
@@ -27,6 +27,7 @@ EuroSAT, 10 classes of satellite photos, 64 x 64 pixels
 | Own split (no official one exists) | EuroSAT comes without a test split; ours has a fixed seed |
 | Same number of images per class in val and test | Plain accuracy is then fair to all classes |
 | Budgets 500 and 1500 added to 10, 50, 100 | To look for the point where pretraining stops being necessary |
+| Budgets 20 and 30 added later (23 December) | The first 45 runs put the crossing between 10 and 50; no setting was changed |
 | Same number of **steps** in every run | "Same training budget" for all methods. With equal epochs, the 10-image runs would get almost no updates |
 | 2000 steps, batch size 64 | With 1000 steps "from scratch" was clearly not finished (see PROGRESS.md) |
 | SGD with momentum 0.9, cosine schedule | Classic choice for ResNet, and 4 x cheaper per update than AdamW on this GPU |
@@ -37,8 +38,9 @@ EuroSAT, 10 classes of satellite photos, 64 x 64 pixels
 | Frozen backbone stays in `eval()` mode | Otherwise BatchNorm statistics change and it is not really frozen |
 
 ## Extra experiments
-1. **Backbone learning rate too large** (suggested in the topic): fine-tune with rates from 0.00001 to 0.1.
-2. **Five times longer training** (10,000 steps) at 1500 images per class: was 2000 steps too short for "scratch"?
+1. **Backbone learning rate too large** (suggested in the topic): fine-tune with rates from 0.0001 to 1.0.
+2. **Little or much data, short or long training:** 500, 2000 and 10,000 steps at 10, 100 and 1500 images per class.
+   Is "scratch" short of data or short of time?
 3. **Larger label budgets** (500 and 1500), which the topic does not require.
 
 ## Where we run it
@@ -57,4 +59,4 @@ The Mac (AMD Radeon Pro 5300M) is the backup.
 | 7 | README, download script, options, CSV | `README.md`, `download_data.py`, `train.py`, `results/` |
 | 8 | Sources cited, core written by the student | README, `methods.py` |
 | 9-11 | Report 2-4 pages, table, figure, discussion, limitation | `report/report.pdf` |
-| 12 | Extra experiment | learning-rate sweep, longer training, larger budgets |
+| 12 | Extra experiment | learning-rate sweep, training length, larger budgets |
