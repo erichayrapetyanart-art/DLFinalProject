@@ -1,5 +1,47 @@
 # Progress diary (newest first)
 
+## 2026-12-24 (04:30): all three training lengths complete
+The 41 runs on Kaggle finished without errors. `results/results_lengths.csv` now has all 126 rows (no duplicates), 3 seeds per length.
+What we expected (written on 23 December) came true:
+
+- Fine-tuning is best from 20 images per class on, at every length and in every seed. At 10 it is about equal to frozen.
+- Scratch passes frozen only with 10,000 steps, between 500 (87.6 and 91.4 %) and 1500 images per class (94.2 and 92.8 %).
+- With few labels, longer training changes little.
+
+New: at 1500 images per class the lead of fine-tuning over scratch shrinks from 15.1 to 7.8 to 3.4 points as training gets longer.
+Report, README, `RESULTS.md` and `PLAN.md` are updated. Next: the owner sends the project; exam in January.
+
+## 2026-12-24 (02:10): the 41 missing runs moved to Kaggle
+Kaggle has its own free GPU allowance and the same GPU type (2 x Tesla T4), so seeds 1 and 2 run at the same time, about 2 hours.
+Same code, settings and saved rows as on Colab. Check runs first, validation accuracy:
+
+| Run | Colab | Kaggle |
+|---|---|---|
+| Frozen, 10 per class, seed 0, 2000 steps | 79.6 | 79.6 |
+| Fine-tuning, 100 per class, seed 0, 500 steps | 92.6 | 91.7 |
+
+The second difference (0.9 points) is as large as between two Colab runs with the same seed (up to 1.0 for fine-tuning).
+
+## 2026-12-24 (01:45): Colab stopped, GPU limit reached
+Colab disconnected at about 00:33 and now refuses a GPU ("usage limits in Colab"). Saved in `results/results_lengths.csv`: all 63 runs
+with 500 steps, and with 10,000 steps the complete seed 0 plus one run of seed 1 (85 of 126 rows). Missing: 41 runs, about 3.5 hours.
+
+- First complete curve (10,000 steps, seed 0): scratch is behind frozen at 500 images per class (87.2 and 91.4 %) and ahead at 1500 (94.0 and 92.8 %).
+- Plan: try Colab again later on 24 December. If there is no GPU in time, use the complete seed only and say so in the report.
+- Draft, not final: `make_figures.py` (`plot_lengths`), `report/`. The command `run_all.py steps` was removed because `lengths` covers it;
+  its rows stay in `results/steps.csv` (validation accuracy, 3 seeds).
+
+## 2026-12-23 (evening): the main experiment again with 500 and 10,000 steps, on Colab
+Question: does the effect of the sample size depend on the training length? So far 500 and 10,000 steps were measured at three
+budgets and on validation only. New command `python run_all.py lengths`: 2 lengths x 7 budgets x 3 methods x 3 seeds
+= 126 runs, **test** accuracy, about 2 hours per seed, rows in `results/results_lengths.csv`.
+
+Rules written down before seeing any of these results:
+- All three training lengths are reported, whichever looks better. No setting changes; the learning rates are those tuned for 2000 steps.
+- One seed is a complete curve. Only complete seeds are used. The comparison with 2000 steps uses the same seeds.
+- Expected, from the validation runs: fine-tuning is best from 20 images on; "scratch" passes "frozen" somewhere between
+  100 and 1500 images per class; below that, longer training changes little.
+
 ## 2026-12-23: more experiments started on Colab (Tesla T4)
 Reason: with 10,000 steps "scratch" beat "frozen" at 1500 images per class, so the answer depends on the
 training length. Until now we had checked this at one budget with one seed.

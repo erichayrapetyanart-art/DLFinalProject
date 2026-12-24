@@ -80,10 +80,11 @@ def table(rows, widths, center_from=None):
     return made
 
 
-def picture(path, width, caption):
+def picture(path, width, caption, heading=None):
     from PIL import Image as PILImage
     w, h = PILImage.open(path).size
-    return KeepTogether([Image(path, width=width * cm, height=width * cm * h / w), p(caption, CAPTION)])
+    above = [p(heading, H2)] if heading else []   # the heading stays on the page of its picture
+    return KeepTogether(above + [Image(path, width=width * cm, height=width * cm * h / w), p(caption, CAPTION)])
 
 
 def build(path, title, author, story):
@@ -104,8 +105,9 @@ class Numbers:
         self.results = pd.read_csv(config.RESULTS_FILE)
         self.tuning = pd.read_csv(config.TUNING_FILE)
         self.sweep = pd.read_csv(config.LR_SWEEP_FILE)
-        from make_figures import load_steps_table
-        self.steps = load_steps_table(self.results)
+        from make_figures import load_all_lengths
+        self.length_runs = len(pd.read_csv(config.LENGTH_FILE))
+        self.lengths = load_all_lengths(self.results)
         self.seeds = self.results["seed"].nunique()
 
     def _cells(self, method, budget, column):
@@ -143,17 +145,29 @@ class Numbers:
         table = rows.pivot(index="seed", columns="method", values="test_acc")
         return int((table["finetune"] > table["frozen"]).sum())
 
-    def st(self, method, budget, steps, column="val_acc"):
-        """Steps experiment: mean over the seeds."""
-        t = self.steps
-        return f"{t[(t['method'] == method) & (t['images_per_class'] == budget) & (t['steps'] == steps)][column].mean():.1f}"
+    def st(self, method, budget, steps, column="test_acc"):
+        """Any training length: mean over the seeds that all lengths have."""
+        return f"{self._length(method, budget, steps, column).mean():.1f}"
 
-    def steps_table(self):
+    def _length(self, method, budget, steps, column="test_acc"):
+        t = self.lengths
+        return t[(t["method"] == method) & (t["images_per_class"] == budget) & (t["steps"] == steps)][column]
+
+    def gain(self, method, steps):
+        """Points gained when the labels grow from 500 to 1500 images per class."""
+        change = self._length(method, 1500, steps).mean() - self._length(method, 500, steps).mean()
+        return f"{change:.1f}".replace("-", "\u2212")
+
+    def lead(self, steps, budget=1500):
+        """Fine-tuning minus training from scratch, in points, for one training length."""
+        return f"{self._length('finetune', budget, steps).mean() - self._length('scratch', budget, steps).mean():.1f}"
+
+    def lengths_table(self):
         names = {"scratch": "From scratch", "frozen": "Frozen backbone", "finetune": "Fine-tuning"}
-        rows = [["Images per class", "Method", "500 steps", "2000 steps", "10,000 steps"]]
-        for budget in config.STEPS_BUDGETS:
+        rows = [["Steps", "Method"] + [str(b) for b in config.LABEL_BUDGETS]]
+        for steps in sorted(self.lengths["steps"].unique()):
             for method in config.METHODS:
-                rows.append([str(budget), names[method]] + [self.st(method, budget, s) for s in (500, 2000, 10000)])
+                rows.append([f"{steps:,}", names[method]] + [self.st(method, b, steps) for b in config.LABEL_BUDGETS])
         return rows
 
     def main_table(self, column="test_acc"):

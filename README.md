@@ -7,13 +7,14 @@ necessary, and when does fine-tuning overtake a frozen backbone?
 
 We train the same ResNet-18 in three ways (from scratch, frozen ImageNet backbone with a new head,
 full fine-tuning with a smaller learning rate for the backbone) with 10, 20, 30, 50, 100, 500
-and 1500 labelled images per class, five random seeds each.
+and 1500 labelled images per class, five random seeds each. We repeat everything with a shorter and a longer training (500 and 10,000 steps instead of 2000, three seeds).
 
 **Answer.** Within our range it never stops being necessary for the best accuracy: with 1500 images per class
-fine-tuning reaches 97.2 % and training from scratch 89.5 %. At 10 images per class there is no clear winner between
-fine-tuning and the frozen backbone; from 20 on fine-tuning is better. Longer training helps training from scratch only when there is much data.
+fine-tuning reaches 97.2 % and training from scratch 89.5 %. With 10,000 steps the lead is smaller (97.6 and 94.2 %). At 10 images per class there is no clear winner between
+fine-tuning and the frozen backbone; from 20 on fine-tuning is better. Training from scratch passes the *frozen* backbone only with much data and long
+training: between 500 and 1500 images per class with 10,000 steps.
 
-![Test accuracy against labels per class](results/accuracy_vs_labels.png)
+![Test accuracy against labels per class for three training lengths](results/training_lengths.png)
 
 ## How to run
 
@@ -54,7 +55,7 @@ Other commands:
 # These also skip finished runs: remove their CSV file in results/ first to repeat them.
 python run_all.py tune     # how the learning rates were chosen (validation set)
 python run_all.py sweep    # extra experiment: backbone learning rate from too small to too large
-python run_all.py steps    # extra experiment: little or much data, short or long training (2.5 hours on a T4)
+python run_all.py lengths  # the same experiment with 500 and 10,000 steps (about 6 hours on a T4)
 python train.py --method finetune --images-per-class 50 --seed 0     # one single run
 python make_figures.py     # only redraw figures and tables
 ```

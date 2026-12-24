@@ -28,22 +28,23 @@ story = [
         "<b>Frozen backbone</b>: ImageNet weights, only the new head is trained. The backbone stays in evaluation mode, "
         "so its BatchNorm statistics do not change either.",
         "<b>Fine-tuning</b>: ImageNet weights, everything is trained, the backbone with a smaller learning rate."]),
-    p("<b>Training.</b> Identical for all methods: 2000 steps, batch size 64, cross-entropy loss, SGD with momentum 0.9, "
+    p("<b>Training.</b> Identical for all methods: the same number of steps, batch size 64, cross-entropy loss, SGD with momentum 0.9, "
       "weight decay 0.0001 and cosine decay of the learning rate. The weights after the last step are used."),
     p("<b>Choice of learning rates.</b> Only on the validation set, with 100 images per class (seeds 100 and 101) and "
       "1500 images per class (seed 100). The best average gave 0.01 for training from scratch and 0.003 for the frozen "
       f"backbone's head. For fine-tuning the head uses 0.01 and the backbone 0.003. The final results use {n.seeds} other seeds. "
-      f"The test set was used only for these {len(n.results)} runs, and no setting was changed after seeing it. "
-      "Budgets 20 and 30 and two of the five seeds were added after the first results, to make the answer more precise."),
+      "The test set was used only for final runs, and no setting was changed after seeing it."),
+    p(f"<b>Training length.</b> The main runs ({len(n.results)}) have 2000 steps. We repeated the whole experiment with 500 and with 10,000 steps "
+      f"({n.length_runs} runs, seeds 0, 1 and 2, same learning rates). These lengths, the budgets 20 and 30 and two of the five main seeds were added "
+      "after the first results, to make the answer more precise. All final runs used a Tesla T4 GPU: on Google Colab, and 41 of the "
+      "10,000-step runs on Kaggle."),
 
     p("3. Results", H1),
+    p("Main result: 2000 training steps", H2),
     table(n.main_table(), [3.1] + [1.98] * 7, center_from=1),
     Spacer(1, 4),
-    p("<b>Table 1.</b> Test accuracy in percent for each number of labelled images per class. "
+    p("<b>Table 1.</b> Test accuracy in percent for each number of labelled images per class, 2000 steps. "
       f"Mean ± standard deviation over {n.seeds} seeds.", CAPTION),
-    picture("results/accuracy_vs_labels.png", 9.3,
-            "<b>Figure 1.</b> Test accuracy against the number of labelled images per class. Points are means over "
-            f"{n.seeds} seeds, bars are one standard deviation."),
     *bullets([
         f"<b>Pretraining helps at every budget.</b> Fine-tuning leads training from scratch by "
         f"{n.gap('finetune', 'scratch', 10)} points at 10 images per class and still by "
@@ -54,30 +55,33 @@ story = [
         f"<b>Pretraining saves labels.</b> Fine-tuning with 50 images per class ({n.m('finetune', 50)} %) is better than "
         f"training from scratch with 1500 ({n.m('scratch', 1500)} %), which is 30 times more labels."]),
 
-    p("Extra experiment 1: the backbone learning rate", H2),
+    p("Does the effect of the sample size depend on the training length?", H2),
+    picture("results/training_lengths.png", 16.4,
+            "<b>Figure 1.</b> Test accuracy against the number of labelled images per class for three training lengths. "
+            "Mean and standard deviation over the same 3 seeds in all panels."),
+    table(n.lengths_table(), [1.6, 3.3] + [1.7] * 7, center_from=2),
+    Spacer(1, 4),
+    p("<b>Table 2.</b> The means of Figure 1 in percent. The 2000-step rows use 3 of the 5 seeds of Table 1.", CAPTION),
+    *bullets([
+        "<b>Fine-tuning is best at all three lengths from 20 images per class on</b>, in every seed. At 10 images it and the frozen "
+        "backbone are about equal at every length.",
+        f"<b>The order of the other two depends on both data and time.</b> The frozen backbone is ahead of training from scratch everywhere, "
+        f"except with 1500 images and 10,000 steps, where scratch reaches {n.st('scratch', 1500, 10000)} % and the frozen backbone "
+        f"{n.st('frozen', 1500, 10000)} %. With 500 images it is still behind ({n.st('scratch', 500, 10000)} and {n.st('frozen', 500, 10000)} %).",
+        f"<b>More labels help training from scratch only if there is time to use them.</b> From 500 to 1500 images its accuracy "
+        f"changes by {n.gain('scratch', 500)} points with 500 steps, by {n.gain('scratch', 2000)} with 2000 and by {n.gain('scratch', 10000)} with 10,000.",
+        f"<b>Pretraining also saves time.</b> With 1500 images, the lead of fine-tuning over scratch shrinks from {n.lead(500)} to "
+        f"{n.lead(2000)} and {n.lead(10000)} points as training gets longer. But fine-tuning for 500 steps ({n.st('finetune', 1500, 500)} %) is better than "
+        f"training from scratch for 10,000 ({n.st('scratch', 1500, 10000)} %)."]),
+
     picture("results/lr_sweep.png", 14.2,
             "<b>Figure 2.</b> Fine-tuning with different backbone learning rates (head rate fixed at 0.01). Validation "
-            "accuracy, mean of 2 seeds. Dashed and dotted lines: the other two methods with their chosen rates."),
+            "accuracy, mean of 2 seeds. Dashed and dotted lines: the other two methods with their chosen rates.",
+            heading="Extra experiment: the backbone learning rate"),
     p(f"With 100 images per class the accuracy is {n.swept(0.0001, 100):.2f} % at rate 0.0001, about the same as the frozen "
       f"backbone ({n.tuned('frozen', 0.003, 100):.2f} %), because the backbone hardly moves. It is best around 0.003 "
       f"({n.swept(0.003, 100):.2f} %). At 1.0 it falls to {n.swept(1.0, 100):.2f} %, close to training from scratch "
       f"({n.tuned('scratch', 0.01, 100):.2f} %). With 1500 images the fall is smaller and starts later."),
-
-    p("Extra experiment 2: little or much data, short or long training", H2),
-    p(f"In the main experiment every run has 2000 steps. With 1500 images per class, training from scratch then reaches only "
-      f"{n.m('scratch', 1500, 'train_acc')} % on its own training images, so it may be short of time and not of data. We therefore "
-      "repeated three budgets with 500 and with 10,000 steps, 3 seeds each, on the validation set."),
-    picture("results/steps.png", 14.2,
-            "<b>Figure 3.</b> Validation accuracy against the number of training steps for three label budgets. "
-            "Mean and standard deviation over 3 seeds."),
-    *bullets([
-        f"<b>Little data:</b> more steps do not help training from scratch. From 500 to 10,000 steps it goes from "
-        f"{n.st('scratch', 10, 500)} to {n.st('scratch', 10, 10000)} % at 10 images per class and from "
-        f"{n.st('scratch', 100, 500)} to {n.st('scratch', 100, 10000)} % at 100.",
-        f"<b>Much data:</b> at 1500 images per class it rises from {n.st('scratch', 1500, 500)} to {n.st('scratch', 1500, 10000)} % and passes "
-        f"the frozen backbone ({n.st('frozen', 1500, 10000)} %).",
-        f"<b>Pretraining also saves time:</b> at 1500 images per class, fine-tuning for 500 steps ({n.st('finetune', 1500, 500)} %) is better "
-        f"than training from scratch for 10,000 ({n.st('scratch', 1500, 10000)} %)."]),
 
     p("4. Discussion", H1),
     p(f"<b>Why training from scratch is weak with few labels.</b> It has about 11 million weights to learn. With 10 images "
@@ -87,7 +91,7 @@ story = [
       "to learn them from a few hundred images."),
     p(f"<b>Why the frozen backbone stops improving.</b> Only 5,130 weights are trained, so it is logistic regression on "
       f"fixed features. With 1500 images per class its training accuracy ({n.m('frozen', 1500, 'train_acc')} %) is about equal "
-      f"to its test accuracy ({n.m('frozen', 1500)} %). It no longer overfits; it underfits, because the features were made "
+      f"to its test accuracy ({n.m('frozen', 1500)} %). It no longer overfits; it underfits, also after 10,000 steps, because the features were made "
       "for objects and cannot adapt to land seen from above."),
     p("<b>Why fine-tuning needs some data.</b> It can adapt the features, but needs enough examples to know how. With 10 "
       "images per class there is not enough information, so it does not reliably beat the frozen backbone. From 20 images on it does."),
@@ -106,14 +110,14 @@ story = [
     p("5. Conclusion", H1),
     p(f"On EuroSAT a pretrained backbone did not stop being necessary for the best accuracy at any budget we tested, up to "
       f"1500 labelled images per class: fine-tuning was still {n.gap('finetune', 'scratch', 1500)} points better than training "
-      "from scratch, and it stayed ahead with five times longer training. A <i>frozen</i> backbone stops being necessary earlier: "
-      "with 1500 images per class and 10,000 steps, training from scratch is better. This needs both many labels and long training; "
-      "with few labels longer training does not help. Fine-tuning overtakes the frozen backbone at 10 to 20 images per "
+      f"from scratch with 2000 steps and {n.lead(10000)} points better with 10,000. A <i>frozen</i> backbone stops being "
+      "necessary earlier: with 10,000 steps, training from scratch passes it between 500 and 1500 images per class. This needs both many "
+      "labels and long training; with few labels longer training does not help. Fine-tuning overtakes the frozen backbone at 10 to 20 images per "
       "class: at 10 there is no clear winner, from 20 on it always won, provided that the backbone learning rate is not too large."),
 
     p("Reproduction and sources", H2),
-    p("<font name='Mono' size='7.5'>python download_data.py; python run_all.py</font> repeats Table 1 and Figure 1; "
-      "<font name='Mono' size='7.5'>run_all.py sweep</font> and <font name='Mono' size='7.5'>run_all.py steps</font> repeat Figures 2 and 3. "
+    p("<font name='Mono' size='7.5'>python download_data.py; python run_all.py</font> repeats Table 1; "
+      "<font name='Mono' size='7.5'>run_all.py sweep</font> and <font name='Mono' size='7.5'>run_all.py lengths</font> repeat Figure 2 and Table 2. "
       "Data: Helber et al., <i>EuroSAT</i>, IEEE JSTARS 2019. Network: He et al., <i>Deep Residual Learning for Image "
       "Recognition</i>, CVPR 2016, weights from torchvision. Method: course Lecture 9, Transfer Learning. "
       "The code and text were prepared with the help of an AI assistant (Claude).", CAPTION),

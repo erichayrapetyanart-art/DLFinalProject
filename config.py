@@ -42,13 +42,14 @@ TUNE_LR_GRID = [0.001, 0.003, 0.01, 0.03, 0.1]
 SWEEP_RUNS = TUNE_RUNS + [(1500, 101)]
 BACKBONE_LR_SWEEP = [0.0001, 0.001, 0.003, 0.01, 0.03, 0.1, 1.0]
 
-# ---------- extra experiment: little or much data, short or long training ----------
-STEPS_BUDGETS = [10, 100, 1500]
-STEPS_LIST = [500, 10000]    # 2000 steps are already in the final runs
-STEPS_SEEDS = [0, 1, 2]
+# ---------- main result with other training lengths (test accuracy) ----------
+LENGTH_STEPS = [500, 10000]    # the final runs have TRAIN_STEPS = 2000
+LENGTH_SEEDS = [0, 1, 2]
+# The most informative budgets first, in case we have to stop early.
+LENGTH_BUDGETS = [1500, 500, 100, 10, 50, 30, 20]
 
 # ---------- output ----------
 RESULTS_FILE = "results/results.csv"    # final runs: test accuracy
+LENGTH_FILE = "results/results_lengths.csv"  # the same with 500 and 10,000 steps
 TUNING_FILE = "results/tuning.csv"      # tuning runs: validation accuracy only
 LR_SWEEP_FILE = "results/lr_sweep.csv"  # extra experiment: validation accuracy only
-STEPS_FILE = "results/steps.csv"        # extra experiment: validation accuracy only

@@ -43,7 +43,7 @@ cells += [
     code_cell("!python run_all.py tune\n!python run_all.py sweep"),
     text_cell("## 6. Final runs (test set)\n"
               "The learning rates in `config.py` were chosen with section 5."),
-    code_cell("!python run_all.py\n!python run_all.py steps"),
+    code_cell("!python run_all.py\n!python run_all.py lengths"),
     text_cell("## 7. Show the CSV files\n"
               "Colab deletes its files when it disconnects, so copy these (or download the `results` folder)."),
     code_cell("!tail -n +1 results/*.csv"),

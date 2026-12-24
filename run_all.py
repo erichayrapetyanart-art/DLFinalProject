@@ -2,9 +2,9 @@
 so it is safe to stop the program and start it again.
 
   python run_all.py          the final runs of the report (test accuracy) + figures
+  python run_all.py lengths  the same with 500 and 10,000 steps (test accuracy)
   python run_all.py tune     choose the learning rates (validation accuracy only)
   python run_all.py sweep    extra experiment: backbone learning rate (validation only)
-  python run_all.py steps    extra experiment: short and long training (validation only)
 """
 
 import os
@@ -71,19 +71,18 @@ def sweep():
     print_averages(table, ["backbone_lr"])
 
 
-def steps():
-    """Little or much data combined with short or long training.
+def lengths():
+    """The main experiment again with fewer and with more steps, also on the TEST set.
 
-    One seed is a complete small experiment, so we can stop after any seed.
-    Same seeds and training images as the final runs, but validation accuracy.
+    One seed is a complete curve, so we can stop after any seed.
     """
-    for seed in config.STEPS_SEEDS:
-        for number_of_steps in config.STEPS_LIST:
-            for images_per_class in config.STEPS_BUDGETS:
+    for seed in config.LENGTH_SEEDS:
+        for number_of_steps in config.LENGTH_STEPS:
+            for images_per_class in config.LENGTH_BUDGETS:
                 for method in config.METHODS:
                     rates = config.LEARNING_RATES[method]
-                    run_if_needed(config.STEPS_FILE, method, images_per_class, seed,
-                                  rates["head_lr"], rates["backbone_lr"], False,
+                    run_if_needed(config.LENGTH_FILE, method, images_per_class, seed,
+                                  rates["head_lr"], rates["backbone_lr"], True,
                                   steps=number_of_steps)
 
 
@@ -102,4 +101,4 @@ def final():
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "final"
-    {"tune": tune, "sweep": sweep, "steps": steps, "final": final}[command]()
+    {"tune": tune, "sweep": sweep, "lengths": lengths, "final": final}[command]()
