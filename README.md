@@ -21,8 +21,8 @@ training: between 500 and 1500 images per class with 10,000 steps.
 **1. Install** (Python 3.10 or newer; on an Intel Mac use Python 3.12)
 
 ```bash
-git clone https://github.com/erichayrapetyanart-art/ML2FinalProject.git
-cd ML2FinalProject
+git clone https://github.com/erichayrapetyanart-art/DLFinalProject.git
+cd DLFinalProject
 python3 -m venv .venv
 source .venv/bin/activate         # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
